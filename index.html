@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}FlavorBase — Browse Recipes{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag"><span class="dot"></span> {{ total }}+ recipes available</div>
+    <h1>Find your next<br>favourite dish</h1>
+    <p>Browse, search and discover recipes — powered by Flask & MySQL.</p>
+    <form action="{{ url_for('search') }}" method="get" class="search-bar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888780" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" name="q" value="{{ query or '' }}" placeholder="Search by name, ingredient, cuisine…" autocomplete="off"/>
+      <button type="submit" class="search-btn">Search</button>
+    </form>
+  </div>
+
+  <!-- FILTER PILLS -->
+  <div class="filters">
+    {% set cats = ['All','Breakfast','Lunch','Dinner','Dessert'] %}
+    {% for cat in cats %}
+      <a href="{% if cat == 'All' %}{{ url_for('index') }}{% else %}{{ url_for('search') }}?category={{ cat }}{% endif %}"
+         class="filter-pill {% if (active_category == cat) or (cat == 'All' and not active_category and not query) %}on{% endif %}">
+        {{ cat }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- MAIN GRID -->
+<div class="main-layout">
+
+  <!-- RECIPE CARDS -->
+  <main>
+    <div class="section-head">
+      <h2>{% if query %}Results for "{{ query }}"{% elif active_category and active_category != 'All' %}{{ active_category }} Recipes{% else %}Trending Recipes{% endif %}</h2>
+      <span class="count-badge">{{ recipes|length }} found</span>
+    </div>
+
+    {% if recipes %}
+    <div class="recipe-grid">
+      {% for r in recipes %}
+      <a href="{{ url_for('recipe_detail', recipe_id=r.id) }}" class="card">
+        <div class="card-img">
+          <span class="card-emoji">{{ r.emoji }}</span>
+          <div class="card-badge">⭐ {{ r.rating }}</div>
+        </div>
+        <div class="card-body">
+          <h3>{{ r.name }}</h3>
+          <div class="card-meta">
+            <span>⏱ {{ r.cook_time }} min</span>
+            <span>👤 {{ r.servings }} servings</span>
+          </div>
+          <span class="tag">{{ r.cuisine }}</span>
+          <span class="tag tag-cat">{{ r.category }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h3>No recipes found</h3>
+      <p>Try a different search term or <a href="{{ url_for('index') }}">browse all recipes</a>.</p>
+    </div>
+    {% endif %}
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- Cuisine panel -->
+    <div class="side-card">
+      <h3>Browse by Cuisine</h3>
+      <div class="cuisine-list">
+        {% for c in cuisines %}
+        <a href="{{ url_for('search') }}?q={{ c.cuisine }}" class="cuisine-item">
+          <span class="cuisine-name">{{ c.cuisine }}</span>
+          <span class="cuisine-count">{{ c.count }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Stats panel -->
+    <div class="side-card">
+      <h3>Database Stats</h3>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <span class="stat-num" id="js-total">{{ total }}</span>
+          <span class="stat-lbl">Recipes</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">{{ cuisines|length }}</span>
+          <span class="stat-lbl">Cuisines</span>
+        </div>
+      </div>
+      <div class="db-pill">
+        <span class="db-dot"></span> Live · PyMySQL
+      </div>
+    </div>
+
+    <!-- Quick Add CTA -->
+    <div class="side-card cta-card">
+      <div class="cta-emoji">✍️</div>
+      <h3>Share your recipe</h3>
+      <p>Add your own creation to the collection.</p>
+      <a href="{{ url_for('add_recipe') }}" class="cta-btn">Add Recipe →</a>
+    </div>
+
+  </aside>
+</div>
+
+{% endblock %}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}FlavorBase{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="{{ url_for('index') }}" class="logo">Flavor<span>Base</span></a>
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Browse</a>
+    <a href="{{ url_for('search') }}?category=Breakfast" class="{% if request.args.get('category')=='Breakfast' %}active{% endif %}">Breakfast</a>
+    <a href="{{ url_for('search') }}?category=Lunch" class="{% if request.args.get('category')=='Lunch' %}active{% endif %}">Lunch</a>
+    <a href="{{ url_for('search') }}?category=Dinner" class="{% if request.args.get('category')=='Dinner' %}active{% endif %}">Dinner</a>
+    <a href="{{ url_for('add_recipe') }}" class="{% if request.endpoint == 'add_recipe' %}active{% endif %}">+ Add Recipe</a>
+  </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="logo-small">FlavorBase</span>
+    <span class="footer-stack">HTML · CSS · JS · Python Flask · MySQL (PyMySQL)</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

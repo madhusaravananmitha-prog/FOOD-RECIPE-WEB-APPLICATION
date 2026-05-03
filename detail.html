@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.name }} — FlavorBase{% endblock %}
+
+{% block content %}
+
+<div class="detail-layout">
+
+  <!-- RECIPE HERO -->
+  <div class="detail-hero">
+    <a href="{{ url_for('index') }}" class="back-link">← Back to recipes</a>
+    <div class="detail-top">
+      <div class="detail-emoji">{{ recipe.emoji }}</div>
+      <div class="detail-meta-block">
+        <div class="detail-tags">
+          <span class="tag">{{ recipe.cuisine }}</span>
+          <span class="tag tag-cat">{{ recipe.category }}</span>
+        </div>
+        <h1 class="detail-title">{{ recipe.name }}</h1>
+        <div class="detail-stats">
+          <div class="ds-item"><span class="ds-val">⭐ {{ recipe.rating }}</span><span class="ds-lbl">Rating</span></div>
+          <div class="ds-divider"></div>
+          <div class="ds-item"><span class="ds-val">⏱ {{ recipe.cook_time }}</span><span class="ds-lbl">Minutes</span></div>
+          <div class="ds-divider"></div>
+          <div class="ds-item"><span class="ds-val">👤 {{ recipe.servings }}</span><span class="ds-lbl">Servings</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-body">
+
+    <!-- INGREDIENTS -->
+    <div class="detail-card">
+      <h2 class="section-title">🧂 Ingredients</h2>
+      <ul class="ingredient-list">
+        {% for item in recipe.ingredients.split(',') %}
+          <li>{{ item.strip() }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- INSTRUCTIONS -->
+    <div class="detail-card">
+      <h2 class="section-title">📋 Instructions</h2>
+      <ol class="instruction-list">
+        {% for step in recipe.instructions.split('\n') %}
+          {% if step.strip() %}
+            <li>{{ step.strip().lstrip('0123456789. ') }}</li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+    </div>
+
+    <!-- DELETE -->
+    <form action="{{ url_for('delete_recipe', recipe_id=recipe.id) }}" method="post"
+          onsubmit="return confirm('Delete this recipe?')">
+      <button type="submit" class="delete-btn">🗑 Delete Recipe</button>
+    </form>
+
+  </div>
+
+  <!-- RELATED -->
+  {% if related %}
+  <div class="related-section">
+    <h2 class="section-title">More {{ recipe.cuisine }} Recipes</h2>
+    <div class="related-grid">
+      {% for r in related %}
+      <a href="{{ url_for('recipe_detail', recipe_id=r.id) }}" class="card">
+        <div class="card-img"><span class="card-emoji">{{ r.emoji }}</span>
+          <div class="card-badge">⭐ {{ r.rating }}</div></div>
+        <div class="card-body">
+          <h3>{{ r.name }}</h3>
+          <div class="card-meta">
+            <span>⏱ {{ r.cook_time }} min</span>
+            <span>👤 {{ r.servings }}</span>
+          </div>
+          <span class="tag">{{ r.cuisine }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
